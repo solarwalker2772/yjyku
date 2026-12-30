@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#050d16">
+<link rel="manifest" href="manifest.webmanifest">
+<title>JARVIS — Personal Assistant</title>
+<style>
+:root{--bg:#050b12;--panel:rgba(9,25,38,.82);--line:rgba(71,211,255,.22);--cyan:#55ddff;--blue:#168cbd;--muted:#8aa8b8;--white:#e9f8ff;--green:#6cffc1;--red:#ff7189}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 42%,#0b2434 0%,#07131f 42%,#03080e 100%);color:var(--white);font-family:Inter,Segoe UI,Arial,sans-serif;min-height:100vh;overflow:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background:linear-gradient(rgba(85,221,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(85,221,255,.025) 1px,transparent 1px);background-size:42px 42px;mask-image:linear-gradient(to bottom,black,transparent 95%)}
+.app{height:100dvh;max-height:100dvh;padding:18px 22px;display:grid;grid-template-rows:70px minmax(0,1fr) 34px;gap:14px;max-width:1920px;margin:auto}
+header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:0 6px 12px}
+.brand{display:flex;align-items:center;gap:13px}.brandmark{width:42px;height:42px;border:1px solid var(--cyan);border-radius:50%;display:grid;place-items:center;color:var(--cyan);font-weight:800;box-shadow:0 0 22px #168cbd66,inset 0 0 12px #168cbd44;letter-spacing:2px}
+h1{font-size:20px;letter-spacing:5px;margin:0;font-weight:600}.sub{font-size:10px;letter-spacing:3px;color:var(--muted);margin-top:4px}
+.headright{display:flex;gap:26px;align-items:center;text-align:right}.clock{font-size:25px;letter-spacing:2px;font-variant-numeric:tabular-nums}.date{font-size:11px;color:var(--muted);margin-top:3px}.status{font-size:11px;color:var(--green);letter-spacing:1.5px}
+main{min-height:0;display:grid;grid-template-columns:minmax(250px, .95fr) minmax(380px,1.35fr) minmax(250px,.95fr);gap:15px}
+.col{min-height:0;display:grid;gap:15px}.left{grid-template-rows:1fr 1fr}.right{grid-template-rows:1fr 1fr}
+.panel{background:linear-gradient(145deg,rgba(11,31,46,.88),rgba(5,15,24,.82));border:1px solid var(--line);border-radius:13px;padding:16px;position:relative;overflow:hidden;box-shadow:0 12px 40px #0005,inset 0 0 28px #0b41601a}
+.panel:after{content:"";position:absolute;top:0;left:18px;right:18px;height:1px;background:linear-gradient(90deg,transparent,var(--cyan),transparent);opacity:.55}
+.ptitle{font-size:11px;letter-spacing:2.2px;color:var(--cyan);margin:0 0 14px;font-weight:600}
+.weatherbig{font-size:43px;font-weight:300;letter-spacing:-2px}.weatherdesc{font-size:13px;color:var(--muted);margin-top:2px}.weatherbottom{display:flex;justify-content:space-between;margin-top:20px;color:var(--muted);font-size:11px}.weatherbottom b{display:block;color:var(--white);font-size:15px;margin-top:5px;font-weight:500}
+.smallnote{font-size:10px;color:#6f8e9e;margin-top:14px}
+.taskrow{display:flex;gap:8px;margin:8px 0}.taskrow input,.chatinput{min-width:0;flex:1;background:#06131e;border:1px solid var(--line);border-radius:7px;padding:10px;color:var(--white);outline:none}.taskrow button,.actionbtn{background:#0d3145;border:1px solid #2aaed1;color:var(--cyan);border-radius:7px;padding:9px 12px;cursor:pointer}.tasklist{overflow:auto;max-height:calc(100% - 88px);font-size:12px}.task{display:flex;align-items:center;gap:8px;padding:7px 2px;border-bottom:1px solid #173142}.task span{flex:1}.task.done span{text-decoration:line-through;color:#68818e}
+.center{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:0}
+.corewrap{width:min(36vh,340px);aspect-ratio:1;position:relative;display:grid;place-items:center;margin:0 auto 14px;cursor:pointer;user-select:none}
+.corewrap:focus{outline:2px solid var(--cyan);outline-offset:8px;border-radius:50%}
+.ring{position:absolute;inset:3%;border:1px solid #3dc9f866;border-radius:50%;box-shadow:0 0 25px #20b5e633,inset 0 0 25px #20b5e622;animation:spin 24s linear infinite}
+.ring:before,.ring:after{content:"";position:absolute;border:1px dashed #55ddff55;border-radius:50%;inset:9%}
+.ring:after{inset:19%;border-style:solid;border-color:#55ddff33;animation:spin 15s linear infinite reverse}
+.core{width:48%;height:48%;border-radius:50%;border:1px solid #74e8ff;background:radial-gradient(circle at 50% 45%,#174e68 0%,#0b2639 42%,#06131e 72%);box-shadow:0 0 25px #21c9ff77,inset 0 0 30px #2ccfff55;display:grid;place-items:center;position:relative;transition:.3s}
+.core:before{content:"";position:absolute;inset:12%;border:1px solid #63dcff77;border-radius:50%;box-shadow:0 0 20px #2acfff55}
+.core span{font-size:clamp(25px,3vw,42px);letter-spacing:6px;color:#c7f7ff;text-shadow:0 0 18px var(--cyan);font-weight:300}
+.core.listening{box-shadow:0 0 45px #55ddff,inset 0 0 38px #55ddff99;animation:pulse 1.4s ease-in-out infinite}
+.core.speaking{box-shadow:0 0 45px #6cffc1,inset 0 0 38px #6cffc177}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes pulse{50%{transform:scale(1.045);filter:brightness(1.35)}}
+.corehint{font-size:11px;color:var(--muted);letter-spacing:2px}.response{width:100%;max-width:620px;min-height:62px;margin:13px auto 10px;padding:12px 16px;border:1px solid var(--line);border-radius:9px;background:#06131dbb;font-size:14px;line-height:1.45;color:#d8f6ff}
+.transcript{font-size:11px;color:#86a7b8;min-height:16px;max-width:95%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.controls{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin-top:10px}.actionbtn{font-size:11px;letter-spacing:1px;padding:10px 15px}.actionbtn.primary{background:#0e4961;color:#d7faff;border-color:#4bdcff}
+.chatline{display:flex;gap:7px;margin-top:12px;width:100%;max-width:620px}.chatline button{background:#0e4961;border:1px solid #4bdcff;color:white;border-radius:7px;padding:0 16px;cursor:pointer}
+.timerdisplay{font-size:34px;font-variant-numeric:tabular-nums;letter-spacing:2px;margin:6px 0 14px}.timercontrols{display:flex;gap:7px;flex-wrap:wrap}.timercontrols input{width:70px;background:#06131e;border:1px solid var(--line);border-radius:6px;padding:8px;color:white}
+.alarmrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.alarmrow input{background:#06131e;border:1px solid var(--line);border-radius:6px;padding:8px;color:white}
+.filebox{border:1px dashed #28647b;border-radius:8px;padding:14px;text-align:center;color:var(--muted);font-size:11px}.filebox input{max-width:100%;margin-top:10px;font-size:10px}
+footer{display:flex;justify-content:space-between;align-items:center;color:#668494;font-size:10px;letter-spacing:1px;padding:0 6px}
+@media(max-width:1000px){body{overflow:auto}.app{height:auto;min-height:100dvh;max-height:none;grid-template-rows:auto auto auto}.headright{gap:12px}main{grid-template-columns:1fr 1fr}.center{grid-column:1/-1;grid-row:1;min-height:560px}.left,.right{grid-template-rows:auto auto}.corewrap{width:min(42vw,300px)}}
+@media(max-width:650px){main{grid-template-columns:1fr}.center{grid-column:auto;grid-row:auto;min-height:510px}.headright .status{display:none}.clock{font-size:19px}.brandmark{width:36px;height:36px}h1{font-size:16px}.app{padding:12px}.col{grid-template-rows:auto auto}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+ <div class="brand"><div class="brandmark">J</div><div><h1>J.A.R.V.I.S.</h1><div class="sub">PERSONAL ASSISTANT SYSTEM</div></div></div>
+ <div class="headright"><div><div class="clock" id="clock">--:--:--</div><div class="date" id="date">Loading date...</div></div><div class="status" id="systemStatus">● SYSTEM ONLINE</div></div>
+</header>
+<main>
+ <div class="col left">
+  <section class="panel">
+   <h2 class="ptitle">LOCAL WEATHER · SARJAPUR</h2>
+   <div class="weatherbig" id="temperature">--°</div><div class="weatherdesc" id="weatherDesc">Fetching current conditions…</div>
+   <div class="weatherbottom"><div>FEELS LIKE<b id="feels">--°</b></div><div>WIND<b id="wind">-- km/h</b></div><div>HUMIDITY<b id="humidity">--%</b></div></div>
+   <div class="smallnote" id="weatherUpdated">Updates automatically every 10 minutes</div>
+  </section>
+  <section class="panel">
+   <h2 class="ptitle">TASKS & REMINDERS</h2>
+   <div class="taskrow"><input id="taskInput" placeholder="Add a task…" maxlength="90"><button id="addTask">ADD</button></div>
+   <div class="tasklist" id="taskList"></div>
+  </section>
+ </div>
+ <section class="panel center">
+  <div class="corewrap" id="coreButton" role="button" tabindex="0" aria-label="Toggle voice listening">
+   <div class="ring"></div><div class="core" id="core"><span>J</span></div>
+  </div>
+  <div class="corehint" id="voiceState">TAP THE CORE TO SPEAK</div>
+  <div class="transcript" id="transcript">Voice control ready · English (India)</div>
+  <div class="response" id="response">Good day. JARVIS systems are ready. Tap the core and ask me something.</div>
+  <div class="controls"><button class="actionbtn primary" id="listenBtn">START LISTENING</button><button class="actionbtn" id="stopBtn">STOP</button><button class="actionbtn" id="muteBtn">VOICE: ON</button></div>
+  <div class="chatline"><input class="chatinput" id="chatInput" placeholder="Or type a question…" autocomplete="off"><button id="sendBtn">SEND</button></div>
+ </section>
+ <div class="col right">
+  <section class="panel">
+   <h2 class="ptitle">COUNTDOWN TIMER</h2>
+   <div class="timerdisplay" id="timerDisplay">00:00</div>
+   <div class="timercontrols"><input id="timerMinutes" type="number" min="0" max="999" value="5" aria-label="Minutes"><span style="color:var(--muted);align-self:center">MIN</span><button class="actionbtn primary" id="startTimer">START</button><button class="actionbtn" id="resetTimer">RESET</button></div>
+   <div class="smallnote">Timer alert works while this page remains open.</div>
+  </section>
+  <section class="panel">
+   <h2 class="ptitle">ALARM & FILE INPUT</h2>
+   <div class="alarmrow"><input id="alarmTime" type="time" aria-label="Alarm time"><button class="actionbtn primary" id="setAlarm">SET ALARM</button></div>
+   <div class="smallnote" id="alarmStatus">No alarm set</div>
+   <div style="height:12px"></div><div class="filebox">ADD A FILE TO JARVIS<br><input type="file" id="fileInput" accept="image/*,.txt,.pdf"></div>
+   <div class="smallnote" id="fileStatus">Images and text files can be previewed/read. PDFs open in a new tab.</div>
+  </section>
+ </div>
+</main>
+<footer><span>JARVIS INTERFACE · 1920 × 1080 OPTIMISED</span><span>VOICE ENGINE · WEATHER · TASKS · ALERTS</span><span id="networkStatus">CONNECTING…</span></footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const setResponse=t=>{$('response').textContent=t; speak(t)};
+let voiceEnabled=true,recognition=null,listening=false,silenceTimer=null,lastHeard='',alarmAt=null,timerEnd=0,timerInterval=null;
+function speak(text){if(!voiceEnabled||!('speechSynthesis'in window))return; speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text);u.lang='en-IN';u.rate=1;u.pitch=1;u.onstart=()=>$('core').classList.add('speaking');u.onend=()=>$('core').classList.remove('speaking');speechSynthesis.speak(u)}
+function stopListening(process=true){if(silenceTimer)clearTimeout(silenceTimer);silenceTimer=null;if(recognition&&listening){try{recognition.stop()}catch(e){}}listening=false;$('core').classList.remove('listening');$('voiceState').textContent='TAP THE CORE TO SPEAK';$('listenBtn').textContent='START LISTENING';if(process&&lastHeard.trim()){const q=lastHeard.trim();lastHeard='';handleCommand(q)}}
+function startListening(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){setResponse('Voice recognition is not supported in this browser. Please use Chrome and allow microphone access.');return}
+ if(listening)return;lastHeard='';recognition=new SR();recognition.lang='en-IN';recognition.continuous=false;recognition.interimResults=true;recognition.maxAlternatives=1;listening=true;$('core').classList.add('listening');$('voiceState').textContent='LISTENING… SPEAK NOW';$('listenBtn').textContent='LISTENING…';$('transcript').textContent='Listening for your command…';
+ recognition.onresult=e=>{let final='';let interim='';for(let i=e.resultIndex;i<e.results.length;i++){const txt=e.results[i][0].transcript;if(e.results[i].isFinal)final+=txt;else interim+=txt}if(final)lastHeard=(lastHeard+' '+final).trim();$('transcript').textContent='You: '+(lastHeard||interim);if(silenceTimer)clearTimeout(silenceTimer);silenceTimer=setTimeout(()=>stopListening(true),1400)};
+ recognition.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed')$('transcript').textContent='Microphone permission denied. Allow it in Chrome site settings.';else if(e.error!=='no-speech')$('transcript').textContent='Voice error: '+e.error;listening=false;$('core').classList.remove('listening');$('voiceState').textContent='TAP THE CORE TO SPEAK';$('listenBtn').textContent='START LISTENING'};
+ recognition.onend=()=>{if(listening){listening=false;$('core').classList.remove('listening');$('voiceState').textContent='TAP THE CORE TO SPEAK';$('listenBtn').textContent='START LISTENING';if(lastHeard.trim()){const q=lastHeard.trim();lastHeard='';handleCommand(q)}}};
+ try{recognition.start()}catch(e){listening=false}
+}
+function openSite(q){const s=q.toLowerCase();const sites=[['youtube','https://youtube.com'],['instagram','https://instagram.com'],['google','https://google.com'],['cobalt','https://cobalt.tools'],['gmail','https://mail.google.com'],['spotify','https://open.spotify.com'],['roblox','https://roblox.com'],['chatgpt','https://chatgpt.com']];for(const [name,url] of sites){if(s.includes(name)){window.open(url,'_blank','noopener');setResponse('Opening '+name+'.');return true}}return false}
+async function askAI(q){$('response').textContent='Thinking…';$('transcript').textContent='AI request: '+q;
+ // Connect a secure backend by setting window.JARVIS_API_URL to its HTTPS endpoint.
+ const endpoint=window.JARVIS_API_URL||'';
+ if(endpoint){try{const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:q})});if(!r.ok)throw Error('AI service returned '+r.status);const data=await r.json();const answer=data.reply||data.answer||data.message||'I received a response, but could not find its text.';setResponse(answer);return}catch(e){setResponse('I could not reach the AI service. Check the secure AI connection.');return}}
+ setResponse('I heard you: '+q+'. My voice input and reply system is working, but the intelligent AI connection has not been configured yet. A secure AI backend is needed for open-ended answers.');
+}
+function handleCommand(raw){const q=raw.trim();if(!q)return;$('transcript').textContent='You: '+q;const s=q.toLowerCase();
+ if(s==='stop listening'||s==='stop'){stopListening(false);setResponse('Listening stopped.');return}
+ if(s.includes('what time')||s==='time'){setResponse('The time is '+new Date().toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'}));return}
+ if(s.includes('what date')||s.includes('today date')){setResponse('Today is '+new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'}));return}
+ if(s.startsWith('open ')){if(!openSite(s.slice(5)))setResponse('I do not have that website shortcut yet. You can add it to the site list in the code.');return}
+ const tm=s.match(/(?:set )?timer for (\d+) minute/);if(tm){startCountdown(Number(tm[1]));setResponse('Timer set for '+tm[1]+' minutes.');return}
+ const sec=s.match(/(?:set )?timer for (\d+) second/);if(sec){startCountdown(0,Number(sec[1]));setResponse('Timer set for '+sec[1]+' seconds.');return}
+ if(s.includes('weather')){setResponse($('weatherDesc').textContent+'. Current temperature is '+$('temperature').textContent+'.');return}
+ if(s.startsWith('add task ')){addTask(q.slice(9));setResponse('Task added.');return}
+ askAI(q);
+}
+$('coreButton').addEventListener('click',()=>listening?stopListening(false):startListening());
+$('coreButton').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();listening?stopListening(false):startListening()}});
+$('listenBtn').onclick=()=>listening?stopListening(false):startListening();$('stopBtn').onclick=()=>stopListening(false);
+$('muteBtn').onclick=()=>{voiceEnabled=!voiceEnabled;$('muteBtn').textContent='VOICE: '+(voiceEnabled?'ON':'OFF');if(!voiceEnabled)speechSynthesis.cancel()};
+$('sendBtn').onclick=()=>{const q=$('chatInput').value.trim();if(q){$('chatInput').value='';handleCommand(q)}};$('chatInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('sendBtn').click()});
+function tick(){const d=new Date();$('clock').textContent=d.toLocaleTimeString('en-IN',{hour12:false});$('date').textContent=d.toLocaleDateString('en-IN',{weekday:'long',day:'2-digit',month:'long',year:'numeric'});if(alarmAt&&d>=alarmAt){alarmAt=null;$('alarmStatus').textContent='Alarm triggered';setResponse('Your alarm is ringing.');beep();}if(timerEnd){const left=Math.max(0,Math.ceil((timerEnd-Date.now())/1000));$('timerDisplay').textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');if(left===0){timerEnd=0;clearInterval(timerInterval);setResponse('Your timer is finished.');beep()}}}
+setInterval(tick,250);tick();
+function beep(){try{const c=new(window.AudioContext||window.webkitAudioContext)();const o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=880;g.gain.value=.12;o.start();o.stop(c.currentTime+.6)}catch(e){}}
+function startCountdown(min,sec=0){timerEnd=Date.now()+(min*60+sec)*1000;if(timerInterval)clearInterval(timerInterval);timerInterval=setInterval(tick,250)}
+$('startTimer').onclick=()=>startCountdown(Math.max(0,Number($('timerMinutes').value)||0));$('resetTimer').onclick=()=>{timerEnd=0;$('timerDisplay').textContent='00:00';clearInterval(timerInterval)};
+$('setAlarm').onclick=()=>{const v=$('alarmTime').value;if(!v){$('alarmStatus').textContent='Choose an alarm time first.';return}const [h,m]=v.split(':').map(Number);const d=new Date();d.setHours(h,m,0,0);if(d<=new Date())d.setDate(d.getDate()+1);alarmAt=d;$('alarmStatus').textContent='Alarm set for '+d.toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})};
+async function loadWeather(){try{const url='https://api.open-meteo.com/v1/forecast?latitude=12.86&longitude=77.78&current=temperature_2m,relative_humidity_2m,apparent_temperature,wind_speed_10m,weather_code&timezone=Asia%2FKolkata';const r=await fetch(url);if(!r.ok)throw Error();const j=await r.json(),c=j.current;$('temperature').textContent=Math.round(c.temperature_2m)+'°';$('feels').textContent=Math.round(c.apparent_temperature)+'°';$('wind').textContent=Math.round(c.wind_speed_10m)+' km/h';$('humidity').textContent=c.relative_humidity_2m+'%';const desc={0:'Clear sky',1:'Mainly clear',2:'Partly cloudy',3:'Overcast',45:'Foggy',48:'Depositing rime fog',51:'Light drizzle',53:'Drizzle',55:'Dense drizzle',61:'Light rain',63:'Rain',65:'Heavy rain',80:'Rain showers',81:'Rain showers',82:'Heavy showers',95:'Thunderstorm'};$('weatherDesc').textContent=desc[c.weather_code]||'Current conditions';$('weatherUpdated').textContent='Updated '+new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})+' · refreshes every 10 min'}catch(e){$('weatherDesc').textContent='Weather unavailable · check internet'}}
+loadWeather();setInterval(loadWeather,600000);
+let tasks=JSON.parse(localStorage.getItem('jarvisTasks')||'[]');function renderTasks(){$('taskList').innerHTML='';tasks.forEach((t,i)=>{const row=document.createElement('div');row.className='task'+(t.done?' done':'');const cb=document.createElement('input');cb.type='checkbox';cb.checked=t.done;cb.onchange=()=>{tasks[i].done=cb.checked;saveTasks()};const span=document.createElement('span');span.textContent=t.text;const del=document.createElement('button');del.textContent='×';del.className='actionbtn';del.onclick=()=>{tasks.splice(i,1);saveTasks()};row.append(cb,span,del);$('taskList').append(row)})}
+function saveTasks(){localStorage.setItem('jarvisTasks',JSON.stringify(tasks));renderTasks()}function addTask(t){if(t.trim()){tasks.push({text:t.trim(),done:false});saveTasks()}}
+$('addTask').onclick=()=>{addTask($('taskInput').value);$('taskInput').value=''};$('taskInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('addTask').click()});renderTasks();
+$('fileInput').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('fileStatus').textContent='Selected: '+f.name;if(f.type.startsWith('image/')){const u=URL.createObjectURL(f);$('fileStatus').innerHTML='Image selected: '+f.name+' · <a style="color:#55ddff" target="_blank" href="'+u+'">Preview</a>'}else if(f.type==='text/plain'||f.name.endsWith('.txt')){const txt=await f.text();$('fileStatus').textContent='Text loaded ('+txt.length+' characters): '+txt.slice(0,180)}else if(f.type==='application/pdf'||f.name.endsWith('.pdf')){const u=URL.createObjectURL(f);window.open(u,'_blank');$('fileStatus').textContent='PDF opened in a new tab.'}else $('fileStatus').textContent='File selected: '+f.name};
+$('networkStatus').textContent=navigator.onLine?'NETWORK CONNECTED':'OFFLINE';window.addEventListener('online',()=>$('networkStatus').textContent='NETWORK CONNECTED');window.addEventListener('offline',()=>$('networkStatus').textContent='OFFLINE');
+if('serviceWorker'in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script>
+</body></html>
